@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Say It On A Shirt — Ramshackle Shack</title>
+<style>
+body{font-family:Georgia,serif;background:#fffbeb;color:#1f2937;margin:0;padding:24px}
+.wrap{max-width:980px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+.mock{background:#fff;border:2px solid #0f766e;border-radius:16px;min-height:420px;display:flex;align-items:center;justify-content:center;position:relative}
+.shirt{width:300px;height:340px;background:var(--c,#fff);border:3px solid #374151;border-radius:40px 40px 14px 14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+#words{font-size:34px;font-weight:700;word-break:break-word}
+label{display:block;margin:14px 0 4px;font-weight:700}select,input,textarea{width:100%;padding:10px;border:1px solid #9ca3af;border-radius:8px;box-sizing:border-box}
+.price{font-size:30px;font-weight:700;color:#c2410c}button{background:#c2410c;color:#fff;border:0;padding:14px 22px;border-radius:10px;font-size:18px;cursor:pointer}
+.note{background:#ecfdf5;border:1px solid #0f766e;padding:12px;border-radius:10px}
+</style></head><body>
+<h1 style="text-align:center">Say It On A Shirt</h1>
+<p style="text-align:center">Your words, your artwork, made just for you. <strong>No charge today</strong> — we confirm the layout with you before anything is charged.</p>
+<div class="wrap">
+<div class="mock"><div class="shirt" id="shirt"><div id="words">Your words here</div></div></div>
+<form id="f" method="POST" enctype="multipart/form-data" action="https://formsubmit.co/ramshackleshack.store@gmail.com">
+<input type="hidden" name="_subject" value="New Say It On A Shirt request">
+<input type="hidden" name="_autoresponse" value="Thanks for your Say It On A Shirt request! No charge today. We will email your layout for approval before anything is charged.">
+<input type="hidden" name="quoted_base_price" id="quoted">
+<label>Item</label><select id="item" name="item">
+<option value="23.99">T-shirt — $23.99</option><option value="53.99">Sweatshirt — $53.99</option>
+<option value="45.99">Hoodie — $45.99</option><option value="24.99">Tote Bag — $24.99</option></select>
+<label>Size</label><select id="size" name="size"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option value="2XL">2XL (+$2)</option><option value="3XL">3XL (+$2)</option></select>
+<label>Color</label><select id="color" name="color"><option value="White">White (included)</option><option>Black (+$2)</option><option>Forest Green (+$2)</option><option>Navy (+$2)</option></select>
+<label>Print</label><select id="print" name="print"><option>Front only (included)</option><option>Front &amp; Back (+$10)</option></select>
+<label>Finish</label><select id="finish" name="finish"></select>
+<p class="note" id="finishNote"></p>
+<label>Your words</label><textarea id="text" name="words" rows="3" placeholder="Type exactly how it should read"></textarea>
+<label>Artwork (optional)</label><input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf">
+<label>Extra notes</label><textarea name="notes" rows="2"></textarea>
+<label>Your name *</label><input name="name" required>
+<label>Your email *</label><input type="email" name="email" required>
+<label>Phone (optional)</label><input name="phone">
+<p class="price">Estimated base price: $<span id="total">23.99</span></p>
+<p class="note">Shipping is added to your final quote and paid by you, unless a special or coupon says otherwise. Tax may apply. Nothing is charged until you approve the layout.</p>
+<button type="submit">Submit custom request — no charge today</button>
+</form></div>
+<script>
+const $=id=>document.getElementById(id);
+const finishes={
+ '23.99':[['Regular print','Your words or uploaded artwork.'],['Embroidery','Limited stitch fonts and thread colors (15 colors, max 6 per design); no gradients or fine detail. Specialty price quoted before approval.'],['Glitter / Puff / Metallic — ask us','Available on some tee blanks only; text only, never uploaded artwork. We confirm the blank and quote before approval.']],
+ '53.99':[['Regular print','Your words or uploaded artwork.'],['Glitter text','Text only, 19 colors, one color per placement; uploaded artwork stays regular print. Specialty price quoted before approval.'],['Puff text','Raised text only, 19 colors; big chunky letters only (about 1.22 inches tall minimum). Specialty price quoted before approval.'],['Metallic text','Text only, 10 colors, one color per placement. Specialty price quoted before approval.'],['Embroidery','Limited stitch fonts and thread colors (15 colors, max 6 per design); no gradients or fine detail. Specialty price quoted before approval.']],
+ '45.99':[['Regular print','Your words or uploaded artwork.'],['Glitter text','Text only, 19 colors, one color per placement; uploaded artwork stays regular print. Specialty price quoted before approval.'],['Puff text','Raised text only, 19 colors; big chunky letters only (about 1.22 inches tall minimum). Specialty price quoted before approval.'],['Metallic text','Text only, 10 colors, one color per placement. Specialty price quoted before approval.'],['Embroidery','Limited stitch fonts and thread colors (15 colors, max 6 per design); no gradients or fine detail. Specialty price quoted before approval.']],
+ '24.99':[['Regular print','Your words or uploaded artwork.'],['Glitter text','Text only, 19 colors, one color per placement; uploaded artwork stays regular print. Specialty price quoted before approval.'],['Metallic text','Text only, 10 colors, one color per placement. Specialty price quoted before approval.']]};
+function fillFinish(){const list=finishes[$('item').value]||finishes['23.99'];$('finish').innerHTML=list.map(x=>`<option value="${x[0]}">${x[0]}</option>`).join('');noteFinish()}
+function noteFinish(){const list=finishes[$('item').value]||[];const f=list.find(x=>x[0]===$('finish').value);$('finishNote').textContent=f?f[1]:''}
+function calc(){let t=parseFloat($('item').value);
+ if(['2XL','3XL'].includes($('size').value))t+=2;
+ if(!$('color').value.startsWith('White'))t+=2;
+ if($('print').value.startsWith('Front &'))t+=10;
+ $('total').textContent=t.toFixed(2);$('quoted').value='$'+t.toFixed(2)+' plus shipping';
+ const colors={White:'#ffffff',Black:'#111827','Forest Green':'#14532d',Navy:'#1e3a8a'};
+ const key=Object.keys(colors).find(k=>$('color').value.startsWith(k));
+ $('shirt').style.setProperty('--c',colors[key]);$('shirt').style.background=colors[key];
+ $('words').style.color=key==='White'?'#1f2937':'#fffbeb';}
+$('item').addEventListener('change',()=>{fillFinish();calc()});$('finish').addEventListener('change',noteFinish);['size','color','print'].forEach(id=>$(id).addEventListener('change',calc));fillFinish();
+$('text').addEventListener('input',e=>$('words').textContent=e.target.value||'Your words here');calc();
+</script></body></html>
