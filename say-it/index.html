@@ -17,16 +17,15 @@ label{display:block;margin:14px 0 4px;font-weight:700}select,input,textarea{widt
 <div class="wrap">
 <div class="mock"><div class="shirt" id="shirt"><div id="words">Your words here</div></div></div>
 <form id="f" method="POST" enctype="multipart/form-data" action="https://formsubmit.co/20c4a531f15ee7476151d5dc0d1f4789">
-<input type="hidden" name="_url" value="https://raw.githack.com/ramshackleshackstore/Store-Directory/main/say-it/index.html">
 <input type="hidden" name="_next" value="https://raw.githack.com/ramshackleshackstore/Store-Directory/main/say-it/index.html">
-<input type="hidden" name="_template" value="table">
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 <input type="hidden" name="_subject" value="New Say It On A Shirt request">
+<input type="hidden" name="_replyto" id="replyto" value="">
 <input type="hidden" name="_autoresponse" value="Thanks for your Say It On A Shirt request! No charge today. We will email your layout for approval before anything is charged.">
 <input type="hidden" name="quoted_base_price" id="quoted">
 <label>Item</label><select id="item" name="item">
-<option value="23.99">T-shirt — $23.99</option><option value="53.99">Sweatshirt — $53.99</option>
-<option value="45.99">Hoodie — $45.99</option><option value="24.99">Tote Bag — $24.99</option></select>
+<option value="T-shirt — $23.99" data-price="23.99">T-shirt — $23.99</option><option value="Sweatshirt — $53.99" data-price="53.99">Sweatshirt — $53.99</option>
+<option value="Hoodie — $45.99" data-price="45.99">Hoodie — $45.99</option><option value="Tote Bag — $24.99" data-price="24.99">Tote Bag — $24.99</option></select>
 <label>Size</label><select id="size" name="size"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option value="2XL">2XL (+$2)</option><option value="3XL">3XL (+$2)</option></select>
 <label>Color</label><select id="color" name="color"><option value="White">White (included)</option><option>Black (+$2)</option><option>Forest Green (+$2)</option><option>Navy (+$2)</option></select>
 <label>Print</label><select id="print" name="print"><option>Front only (included)</option><option>Front &amp; Back (+$10)</option></select>
@@ -36,7 +35,7 @@ label{display:block;margin:14px 0 4px;font-weight:700}select,input,textarea{widt
 <label>Artwork (optional)</label><input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf">
 <label>Extra notes</label><textarea name="notes" rows="2"></textarea>
 <label>Your name *</label><input name="name" required>
-<label>Your email *</label><input type="email" name="email" required>
+<label>Your email *</label><input type="email" name="email" id="email" placeholder="Email Address" required>
 <label>Phone (optional)</label><input name="phone">
 <p class="price">Estimated base price: $<span id="total">23.99</span></p>
 <p class="note">Shipping is added to your final quote and paid by you, unless a special or coupon says otherwise. Tax may apply. Nothing is charged until you approve the layout.</p>
@@ -49,9 +48,10 @@ const finishes={
  '53.99':[['Regular print','Your words or uploaded artwork.'],['Glitter text','Text only, 19 colors, one color per placement; uploaded artwork stays regular print. Specialty price quoted before approval.'],['Puff text','Raised text only, 19 colors; big chunky letters only (about 1.22 inches tall minimum). Specialty price quoted before approval.'],['Metallic text','Text only, 10 colors, one color per placement. Specialty price quoted before approval.'],['Embroidery','Limited stitch fonts and thread colors (15 colors, max 6 per design); no gradients or fine detail. Specialty price quoted before approval.']],
  '45.99':[['Regular print','Your words or uploaded artwork.'],['Glitter text','Text only, 19 colors, one color per placement; uploaded artwork stays regular print. Specialty price quoted before approval.'],['Puff text','Raised text only, 19 colors; big chunky letters only (about 1.22 inches tall minimum). Specialty price quoted before approval.'],['Metallic text','Text only, 10 colors, one color per placement. Specialty price quoted before approval.'],['Embroidery','Limited stitch fonts and thread colors (15 colors, max 6 per design); no gradients or fine detail. Specialty price quoted before approval.']],
  '24.99':[['Regular print','Your words or uploaded artwork.'],['Glitter text','Text only, 19 colors, one color per placement; uploaded artwork stays regular print. Specialty price quoted before approval.'],['Metallic text','Text only, 10 colors, one color per placement. Specialty price quoted before approval.']]};
-function fillFinish(){const list=finishes[$('item').value]||finishes['23.99'];$('finish').innerHTML=list.map(x=>`<option value="${x[0]}">${x[0]}</option>`).join('');noteFinish()}
-function noteFinish(){const list=finishes[$('item').value]||[];const f=list.find(x=>x[0]===$('finish').value);$('finishNote').textContent=f?f[1]:''}
-function calc(){let t=parseFloat($('item').value);
+function price(){return $('item').selectedOptions[0].dataset.price}
+function fillFinish(){const list=finishes[price()]||finishes['23.99'];$('finish').innerHTML=list.map(x=>`<option value="${x[0]}">${x[0]}</option>`).join('');noteFinish()}
+function noteFinish(){const list=finishes[price()]||[];const f=list.find(x=>x[0]===$('finish').value);$('finishNote').textContent=f?f[1]:''}
+function calc(){let t=parseFloat(price());
  if(['2XL','3XL'].includes($('size').value))t+=2;
  if(!$('color').value.startsWith('White'))t+=2;
  if($('print').value.startsWith('Front &'))t+=10;
@@ -61,5 +61,9 @@ function calc(){let t=parseFloat($('item').value);
  $('shirt').style.setProperty('--c',colors[key]);$('shirt').style.background=colors[key];
  $('words').style.color=key==='White'?'#1f2937':'#fffbeb';}
 $('item').addEventListener('change',()=>{fillFinish();calc()});$('finish').addEventListener('change',noteFinish);['size','color','print'].forEach(id=>$(id).addEventListener('change',calc));fillFinish();
-$('text').addEventListener('input',e=>$('words').textContent=e.target.value||'Your words here');calc();
+$('text').addEventListener('input',e=>$('words').textContent=e.target.value||'Your words here');
+const syncReply=()=>$('replyto').value=$('email').value.trim();
+$('email').addEventListener('input',syncReply);
+$('f').addEventListener('submit',syncReply);
+calc();
 </script></body></html>
