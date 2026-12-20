@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- say-it-version: 2026-12-19-itemlabel-thanks -->
 <title>Say It On A Shirt — Ramshackle Shack</title>
 <style>
 body{font-family:Georgia,serif;background:#fffbeb;color:#1f2937;margin:0;padding:24px}
@@ -17,12 +18,13 @@ label{display:block;margin:14px 0 4px;font-weight:700}select,input,textarea{widt
 <div class="wrap">
 <div class="mock"><div class="shirt" id="shirt"><div id="words">Your words here</div></div></div>
 <form id="f" method="POST" enctype="multipart/form-data" action="https://formsubmit.co/20c4a531f15ee7476151d5dc0d1f4789">
-<input type="hidden" name="_next" value="https://raw.githack.com/ramshackleshackstore/Store-Directory/main/say-it/index.html">
+<input type="hidden" name="_next" value="https://raw.githack.com/ramshackleshackstore/Store-Directory/main/say-it/thanks.html">
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 <input type="hidden" name="_subject" value="New Say It On A Shirt request">
 <input type="hidden" name="_replyto" id="replyto" value="">
 <input type="hidden" name="_autoresponse" value="Thanks for your Say It On A Shirt request! No charge today. We will email your layout for approval before anything is charged.">
-<input type="hidden" name="quoted_base_price" id="quoted">
+<input type="hidden" name="item_name" id="itemName" value="T-shirt — $23.99">
+<input type="hidden" name="quoted_estimated_total_before_shipping" id="quoted">
 <label>Item</label><select id="item" name="item">
 <option value="T-shirt — $23.99" data-price="23.99">T-shirt — $23.99</option><option value="Sweatshirt — $53.99" data-price="53.99">Sweatshirt — $53.99</option>
 <option value="Hoodie — $45.99" data-price="45.99">Hoodie — $45.99</option><option value="Tote Bag — $24.99" data-price="24.99">Tote Bag — $24.99</option></select>
@@ -55,7 +57,7 @@ function calc(){let t=parseFloat(price());
  if(['2XL','3XL'].includes($('size').value))t+=2;
  if(!$('color').value.startsWith('White'))t+=2;
  if($('print').value.startsWith('Front &'))t+=10;
- $('total').textContent=t.toFixed(2);$('quoted').value='$'+t.toFixed(2)+' plus shipping';
+ $('total').textContent=t.toFixed(2);$('quoted').value='$'+t.toFixed(2)+' plus shipping';$('itemName').value=$('item').value;
  const colors={White:'#ffffff',Black:'#111827','Forest Green':'#14532d',Navy:'#1e3a8a'};
  const key=Object.keys(colors).find(k=>$('color').value.startsWith(k));
  $('shirt').style.setProperty('--c',colors[key]);$('shirt').style.background=colors[key];
